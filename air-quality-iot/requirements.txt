@@ -1,0 +1,8 @@
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+flask>=3.0
+paho-mqtt>=2.0
+# Tuỳ chọn cho mô hình dự báo (chưa kiểm thử trong phiên soạn tài liệu):
+# tensorflow>=2.15
+# prophet>=1.1

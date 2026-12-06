@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Giám sát chất lượng không khí</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<style>body{font-family:Arial,sans-serif;margin:16px}#aqi{font-size:48px;font-weight:bold;padding:12px 24px;display:inline-block;border-radius:8px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:center}</style></head><body>
+<h2>Giám sát chất lượng không khí (VN_AQI)</h2>
+<div class="row"><div id="aqi">--</div><div id="meta">Đang tải…</div></div>
+<canvas id="chart" height="110"></canvas>
+<script>
+const DEVICE = new URLSearchParams(location.search).get("device_id") || "node-01";
+const COLORS=[[50,"#00e400"],[100,"#ffff00"],[150,"#ff7e00"],[200,"#ff0000"],[300,"#8f3f97"],[500,"#7e0023"]];
+const col=a=>(COLORS.find(c=>a<=c[0])||COLORS[5])[1];
+let chart=new Chart(document.getElementById("chart"),{type:"line",data:{labels:[],datasets:[{label:"PM2.5 (µg/m³)",data:[]}]},options:{animation:false}});
+async function tick(){
+  try{
+    const l=await (await fetch(`/api/v1/latest?device_id=${DEVICE}`)).json();
+    const e=document.getElementById("aqi"); e.textContent=l.aqi_vn??"--"; e.style.background=col(l.aqi_vn||0);
+    document.getElementById("meta").textContent=`PM2.5 ${l.pm25} µg/m³ · ${l.temp??"-"}°C · RH ${l.rh??"-"}% · ${new Date(l.ts*1000).toLocaleString()}`;
+    const h=await (await fetch(`/api/v1/readings?device_id=${DEVICE}`)).json();
+    chart.data.labels=h.map(x=>new Date(x.ts*1000).toLocaleTimeString()); chart.data.datasets[0].data=h.map(x=>x.pm25); chart.update();
+  }catch(err){document.getElementById("meta").textContent="Chưa có dữ liệu hoặc lỗi kết nối";}
+}
+tick(); setInterval(tick,10000);
+</script></body></html>
